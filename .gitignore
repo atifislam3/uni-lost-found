@@ -52,3 +52,5 @@ macos/Runner/GoogleService-Info.plist
 firebase-debug.log
 firebase-debug.log.*
 
+# Environment Variables
+.env

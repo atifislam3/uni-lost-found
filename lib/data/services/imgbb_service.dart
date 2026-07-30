@@ -1,10 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:http/http.dart' as http;
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class ImgbbService {
-  // Hardcoded API key for MVP simplicity (as requested)
-  static const String _apiKey = '6ce561e63f75025d79f41fd5a1163594';
+  // Use dotenv to securely retrieve the API Key
+  String get _apiKey => dotenv.env['IMGBB_API_KEY'] ?? '';
   static const String _uploadUrl = 'https://api.imgbb.com/1/upload';
 
   Future<String?> uploadImage(File imageFile) async {
