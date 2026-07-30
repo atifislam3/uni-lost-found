@@ -65,12 +65,7 @@ class ItemDetailScreen extends ConsumerWidget {
                 final rtdb = ref.read(rtdbServiceProvider);
                 await rtdb.deleteItem(item.id);
                 
-                // If there's an image, clean it up from Firebase Storage
-                if (item.imageUrl != null && item.imageUrl!.isNotEmpty) {
-                  final storage = ref.read(storageServiceProvider);
-                  await storage.deleteImage(item.imageUrl!);
-                }
-                
+
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(content: Text('Item deleted successfully.'), backgroundColor: Colors.red),
@@ -123,46 +118,49 @@ class ItemDetailScreen extends ConsumerWidget {
               ),
             ],
             flexibleSpace: FlexibleSpaceBar(
-              background: GestureDetector(
-                onTap: () {
-                  // Open full screen PhotoView on tap
-                  if (item.imageUrl != null && item.imageUrl!.isNotEmpty) {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => Scaffold(
-                          backgroundColor: Colors.black,
-                          appBar: AppBar(
+              background: Hero(
+                tag: 'image_${item.id}',
+                child: GestureDetector(
+                  onTap: () {
+                    // Open full screen PhotoView on tap
+                    if (item.imageUrl != null && item.imageUrl!.isNotEmpty) {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => Scaffold(
                             backgroundColor: Colors.black,
-                            iconTheme: const IconThemeData(color: Colors.white),
+                            appBar: AppBar(
+                              backgroundColor: Colors.black,
+                              iconTheme: const IconThemeData(color: Colors.white),
+                            ),
+                            body: PhotoView(
+                              imageProvider: CachedNetworkImageProvider(item.imageUrl!),
+                              minScale: PhotoViewComputedScale.contained,
+                              maxScale: PhotoViewComputedScale.covered * 2,
+                            ),
                           ),
-                          body: PhotoView(
-                            imageProvider: CachedNetworkImageProvider(item.imageUrl!),
-                            minScale: PhotoViewComputedScale.contained,
-                            maxScale: PhotoViewComputedScale.covered * 2,
+                        ),
+                      );
+                    }
+                  },
+                  child: item.imageUrl != null && item.imageUrl!.isNotEmpty
+                      ? CachedNetworkImage(
+                          imageUrl: item.imageUrl!,
+                          fit: BoxFit.cover,
+                          placeholder: (context, url) => Container(
+                            color: Theme.of(context).cardColor,
+                            child: const Center(child: CircularProgressIndicator()),
                           ),
-                        ),
-                      ),
-                    );
-                  }
-                },
-                child: item.imageUrl != null && item.imageUrl!.isNotEmpty
-                    ? CachedNetworkImage(
-                        imageUrl: item.imageUrl!,
-                        fit: BoxFit.cover,
-                        placeholder: (context, url) => Container(
+                          errorWidget: (context, url, error) => Container(
+                            color: Theme.of(context).cardColor,
+                            child: const Icon(Icons.image_not_supported, size: 50),
+                          ),
+                        )
+                      : Container(
                           color: Theme.of(context).cardColor,
-                          child: const Center(child: CircularProgressIndicator()),
+                          child: Icon(Icons.image_not_supported, size: 80.w, color: Theme.of(context).disabledColor),
                         ),
-                        errorWidget: (context, url, error) => Container(
-                          color: Theme.of(context).cardColor,
-                          child: const Icon(Icons.image_not_supported, size: 50),
-                        ),
-                      )
-                    : Container(
-                        color: Theme.of(context).cardColor,
-                        child: Icon(Icons.image_not_supported, size: 80.w, color: Theme.of(context).disabledColor),
-                      ),
+                ),
               ),
             ),
           ),

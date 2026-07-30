@@ -4,20 +4,22 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../core/widgets/custom_textfield.dart';
 import '../../core/widgets/custom_button.dart';
 import '../providers/item_provider.dart';
-import 'admin_dashboard_screen.dart';
+import '../../routes.dart';
 
-class AdminLoginScreen extends ConsumerStatefulWidget {
-  const AdminLoginScreen({super.key});
+class LoginScreen extends ConsumerStatefulWidget {
+  const LoginScreen({super.key});
 
   @override
-  ConsumerState<AdminLoginScreen> createState() => _AdminLoginScreenState();
+  ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
+class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
+  
   bool _isLoading = false;
+  bool _isSignUp = false;
 
   @override
   void dispose() {
@@ -26,7 +28,7 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
     super.dispose();
   }
 
-  Future<void> _login() async {
+  Future<void> _submit() async {
     FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) return;
 
@@ -34,23 +36,25 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
     
     try {
       final auth = ref.read(authServiceProvider);
-      await auth.signInAdmin(
-        _emailController.text.trim(),
-        _passwordController.text,
-      );
+      final email = _emailController.text.trim();
+      final password = _passwordController.text;
+
+      if (_isSignUp) {
+        await auth.signUp(email, password);
+      } else {
+        await auth.signIn(email, password);
+      }
       
-      // Refresh admin provider so BottomNav knows we are admin
+      // Refresh admin provider so BottomNav knows our rank
       ref.invalidate(isAdminProvider);
       
       if (!mounted) return;
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const AdminDashboardScreen()),
-      );
+      Navigator.pushReplacementNamed(context, AppRoutes.home);
+      
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Invalid credentials or not an admin'), backgroundColor: Colors.red),
+        SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
       );
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -62,7 +66,6 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
-        appBar: AppBar(title: const Text('Admin Access')),
         body: Center(
           child: SingleChildScrollView(
             padding: EdgeInsets.all(24.w),
@@ -71,16 +74,19 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.admin_panel_settings, size: 80.w, color: Theme.of(context).primaryColor),
+                  Icon(Icons.school, size: 80.w, color: Theme.of(context).primaryColor),
                   SizedBox(height: 16.h),
-                  Text('Admin Portal', style: TextStyle(fontSize: 24.sp, fontWeight: FontWeight.bold)),
+                  Text('UniFind', style: TextStyle(fontSize: 28.sp, fontWeight: FontWeight.bold)),
                   SizedBox(height: 8.h),
-                  Text('Please login to manage items.', style: TextStyle(color: Colors.grey, fontSize: 14.sp)),
+                  Text(
+                    _isSignUp ? 'Create a student account' : 'Login to access the portal', 
+                    style: TextStyle(color: Colors.grey, fontSize: 14.sp)
+                  ),
                   SizedBox(height: 32.h),
                   
                   CustomTextfield(
-                    label: 'Email',
-                    hint: 'admin@uni.edu',
+                    label: 'University Email',
+                    hint: 'student@uni.edu',
                     controller: _emailController,
                     icon: Icons.email,
                     keyboardType: TextInputType.emailAddress,
@@ -92,16 +98,31 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
                     controller: _passwordController,
                     icon: Icons.lock,
                     obscureText: true,
-                    validator: (v) => v!.isEmpty ? 'Enter password' : null,
+                    validator: (v) => v!.length < 6 ? 'Password must be at least 6 characters' : null,
                   ),
                   
                   SizedBox(height: 24.h),
                   
                   CustomButton(
-                    text: 'Login',
+                    text: _isSignUp ? 'Sign Up' : 'Login',
                     isLoading: _isLoading,
-                    onPressed: _login,
+                    onPressed: _submit,
                   ),
+                  
+                  SizedBox(height: 16.h),
+                  TextButton(
+                    onPressed: () {
+                      setState(() {
+                        _isSignUp = !_isSignUp;
+                      });
+                    },
+                    child: Text(
+                      _isSignUp 
+                          ? 'Already have an account? Login' 
+                          : 'New here? Create an account',
+                      style: TextStyle(color: Theme.of(context).primaryColor),
+                    ),
+                  )
                 ],
               ),
             ),

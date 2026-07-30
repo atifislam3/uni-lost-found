@@ -5,6 +5,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'app.dart';
 import 'firebase_options.dart';
 import 'data/services/fcm_service.dart';
+import 'data/services/hive_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -20,6 +21,11 @@ void main() async {
   }
 
   await Hive.initFlutter();
+  try {
+    await HiveService().initHive();
+  } catch (e) {
+    debugPrint('Hive init error: $e');
+  }
   
   runApp(
     const ProviderScope(

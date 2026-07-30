@@ -17,7 +17,9 @@ class FcmService {
     // 2. Initialize local notifications for foreground display
     const AndroidInitializationSettings androidInitSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
     const InitializationSettings initSettings = InitializationSettings(android: androidInitSettings);
-    await _localNotificationsPlugin.initialize(initSettings);
+    await _localNotificationsPlugin.initialize(
+      settings: initSettings,
+    );
 
     // 3. Handle foreground messages natively
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {

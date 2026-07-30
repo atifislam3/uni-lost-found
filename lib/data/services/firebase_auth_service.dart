@@ -9,24 +9,31 @@ class FirebaseAuthService {
     return _auth.authStateChanges();
   }
 
-  Future<UserCredential> signInAdmin(String email, String password) async {
+  Future<UserCredential> signIn(String email, String password) async {
     try {
       final credential = await _auth.signInWithEmailAndPassword(
         email: email,
         password: password,
       );
-      
-      final isUserAdmin = await isAdmin();
-      if (!isUserAdmin) {
-        await signOut();
-        throw Exception('Access Denied: User does not have admin privileges.');
-      }
-      
       return credential;
     } on FirebaseAuthException catch (e) {
       throw Exception('Auth error: ${e.message}');
     } catch (e) {
       throw Exception('Failed to sign in: $e');
+    }
+  }
+
+  Future<UserCredential> signUp(String email, String password) async {
+    try {
+      final credential = await _auth.createUserWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+      return credential;
+    } on FirebaseAuthException catch (e) {
+      throw Exception('Auth error: ${e.message}');
+    } catch (e) {
+      throw Exception('Failed to sign up: $e');
     }
   }
 
@@ -44,9 +51,11 @@ class FirebaseAuthService {
       if (user == null) return false;
       
       final snapshot = await _dbRef.child('admins').child(user.uid).get();
-      return snapshot.exists;
+      return (snapshot.exists && snapshot.value == true);
     } catch (e) {
-      throw Exception('Failed to check admin status: $e');
+      // If Firebase throws a Permission Denied error (meaning they are not an admin),
+      // just silently return false instead of throwing a UI error.
+      return false;
     }
   }
 }

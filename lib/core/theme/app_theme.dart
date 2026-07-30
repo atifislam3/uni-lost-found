@@ -2,23 +2,47 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AppTheme {
-  static const Color primaryBlue = Color(0xFF1E3A5F);
+  // Modern Teal and Coral accents for a fresh, trustworthy look
+  static const Color primaryColor = Color(0xFF0D9488); // Teal 600
+  static const Color accentColor = Color(0xFFF43F5E); // Rose 500
   
   static ThemeData get lightTheme {
     return ThemeData(
+      useMaterial3: true,
       brightness: Brightness.light,
-      primaryColor: primaryBlue,
-      scaffoldBackgroundColor: Colors.white,
+      primaryColor: primaryColor,
+      scaffoldBackgroundColor: const Color(0xFFF8FAFC), // Slate 50
       cardColor: Colors.white,
       dividerColor: Colors.grey[200],
       appBarTheme: const AppBarTheme(
-        backgroundColor: primaryBlue,
+        backgroundColor: primaryColor,
         foregroundColor: Colors.white,
         elevation: 0,
+        centerTitle: true,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
+        ),
       ),
-      textTheme: GoogleFonts.interTextTheme(ThemeData.light().textTheme),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: primaryColor,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          padding: const EdgeInsets.symmetric(vertical: 16),
+        ),
+      ),
+      cardTheme: CardThemeData(
+        elevation: 4,
+        shadowColor: Colors.black.withOpacity(0.05),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        margin: const EdgeInsets.only(bottom: 16),
+      ),
+      textTheme: GoogleFonts.outfitTextTheme(ThemeData.light().textTheme),
       colorScheme: ColorScheme.fromSeed(
-        seedColor: primaryBlue,
+        seedColor: primaryColor,
+        primary: primaryColor,
+        secondary: accentColor,
         brightness: Brightness.light,
       ),
     );
@@ -26,19 +50,41 @@ class AppTheme {
 
   static ThemeData get darkTheme {
     return ThemeData(
+      useMaterial3: true,
       brightness: Brightness.dark,
-      primaryColor: primaryBlue,
-      scaffoldBackgroundColor: const Color(0xFF121212),
-      cardColor: const Color(0xFF1E1E1E),
+      primaryColor: primaryColor,
+      scaffoldBackgroundColor: const Color(0xFF0F172A), // Slate 900
+      cardColor: const Color(0xFF1E293B), // Slate 800
       dividerColor: Colors.grey[800],
       appBarTheme: const AppBarTheme(
-        backgroundColor: Color(0xFF121212),
+        backgroundColor: Color(0xFF1E293B),
         foregroundColor: Colors.white,
         elevation: 0,
+        centerTitle: true,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
+        ),
       ),
-      textTheme: GoogleFonts.interTextTheme(ThemeData.dark().textTheme),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: primaryColor,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          padding: const EdgeInsets.symmetric(vertical: 16),
+        ),
+      ),
+      cardTheme: CardThemeData(
+        elevation: 8,
+        shadowColor: Colors.black.withOpacity(0.3),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        margin: const EdgeInsets.only(bottom: 16),
+      ),
+      textTheme: GoogleFonts.outfitTextTheme(ThemeData.dark().textTheme),
       colorScheme: ColorScheme.fromSeed(
-        seedColor: primaryBlue,
+        seedColor: primaryColor,
+        primary: primaryColor,
+        secondary: accentColor,
         brightness: Brightness.dark,
       ),
     );

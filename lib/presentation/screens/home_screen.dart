@@ -9,6 +9,7 @@ import '../../core/widgets/empty_state.dart';
 import '../../data/models/item_model.dart';
 import 'report_item_screen.dart';
 import 'item_detail_screen.dart';
+import '../../routes.dart';
 import 'admin_dashboard_screen.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -67,7 +68,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
                 onChanged: (value) => ref.read(searchProvider.notifier).state = value,
               )
-            : const Text('Uni Lost & Found'),
+            : const Text('UniFind', style: TextStyle(fontWeight: FontWeight.bold)),
         actions: [
           IconButton(
             icon: Icon(_isSearching ? Icons.close : Icons.search),
@@ -79,6 +80,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ref.read(searchProvider.notifier).state = '';
                 }
               });
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.logout),
+            onPressed: () async {
+              await ref.read(authServiceProvider).signOut();
+              if (context.mounted) {
+                Navigator.pushReplacementNamed(context, AppRoutes.login);
+              }
             },
           ),
         ],
@@ -115,7 +125,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             
             // Counter Cards
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, bottom: 8.h),
+              padding: EdgeInsets.only(left: 16.w, right: 16.w, bottom: 8.h),
               child: filteredItemsState.when(
                 data: (List<ItemModel> items) {
                   int lostCount = items.where((i) => i.status == ItemStatus.lost).length;

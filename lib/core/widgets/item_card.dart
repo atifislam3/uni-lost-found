@@ -38,36 +38,39 @@ class ItemCard extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Left: Image
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12.r),
-                child: item.imageUrl != null && item.imageUrl!.isNotEmpty
-                    ? CachedNetworkImage(
-                        imageUrl: item.imageUrl!,
-                        width: 80.w,
-                        height: 80.w,
-                        fit: BoxFit.cover,
-                        placeholder: (context, url) => Container(
-                          width: 80.w,
-                          height: 80.w,
-                          color: Theme.of(context).disabledColor.withOpacity(0.1),
-                          child: const Center(child: CircularProgressIndicator()),
-                        ),
-                        errorWidget: (context, url, error) => Container(
-                          width: 80.w,
-                          height: 80.w,
+              // Left: Image with Hero Animation
+              Hero(
+                tag: 'image_${item.id}',
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(16.r),
+                  child: item.imageUrl != null && item.imageUrl!.isNotEmpty
+                      ? CachedNetworkImage(
+                          imageUrl: item.imageUrl!,
+                          width: 90.w,
+                          height: 90.w,
+                          fit: BoxFit.cover,
+                          placeholder: (context, url) => Container(
+                            width: 90.w,
+                            height: 90.w,
+                            color: Theme.of(context).disabledColor.withOpacity(0.1),
+                            child: const Center(child: CircularProgressIndicator()),
+                          ),
+                          errorWidget: (context, url, error) => Container(
+                            width: 90.w,
+                            height: 90.w,
+                            color: Theme.of(context).disabledColor.withOpacity(0.1),
+                            child: const Icon(Icons.image_not_supported),
+                          ),
+                        )
+                      : Container(
+                          width: 90.w,
+                          height: 90.w,
                           color: Theme.of(context).disabledColor.withOpacity(0.1),
                           child: const Icon(Icons.image_not_supported),
                         ),
-                      )
-                    : Container(
-                        width: 80.w,
-                        height: 80.w,
-                        color: Theme.of(context).disabledColor.withOpacity(0.1),
-                        child: const Icon(Icons.image_not_supported),
-                      ),
+                ),
               ),
-              SizedBox(width: 12.w),
+              SizedBox(width: 16.w),
               // Right: Details
               Expanded(
                 child: Column(

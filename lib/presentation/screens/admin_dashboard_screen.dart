@@ -65,11 +65,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> wit
               try {
                 final rtdb = ref.read(rtdbServiceProvider);
                 await rtdb.deleteItem(item.id);
-                // Clean up Firebase Storage
-                if (item.imageUrl != null && item.imageUrl!.isNotEmpty) {
-                  final storage = ref.read(storageServiceProvider);
-                  await storage.deleteImage(item.imageUrl!);
-                }
+
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(content: Text('Item Deleted'), backgroundColor: Colors.red),

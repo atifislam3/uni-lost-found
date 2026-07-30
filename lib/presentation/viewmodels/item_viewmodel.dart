@@ -42,7 +42,7 @@ class ItemViewModel extends AsyncNotifier<List<ItemModel>> {
   }) async {
     try {
       final rtdbService = ref.read(rtdbServiceProvider);
-      final storageService = ref.read(storageServiceProvider);
+      final imgbbService = ref.read(imgbbServiceProvider);
 
       final tempItem = ItemModel(
         id: '', 
@@ -59,7 +59,7 @@ class ItemViewModel extends AsyncNotifier<List<ItemModel>> {
       final generatedId = await rtdbService.addItem(tempItem);
 
       if (image != null) {
-        final imageUrl = await storageService.uploadImage(image, generatedId);
+        final imageUrl = await imgbbService.uploadImage(image);
         await rtdbService.updateItem(generatedId, {'imageUrl': imageUrl});
       }
     } catch (e) {
