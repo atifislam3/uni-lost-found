@@ -20,3 +20,35 @@ final itemViewModelProvider = StateNotifierProvider<ItemViewModel, AsyncValue<Li
   
   return ItemViewModel(rtdb, storage, hive);
 });
+
+// UI State Providers for HomeScreen
+final searchProvider = StateProvider<String>((ref) => '');
+final filterProvider = StateProvider<String>((ref) => 'All');
+
+final filteredItemsProvider = Provider<AsyncValue<List<ItemModel>>>((ref) {
+  final itemsState = ref.watch(itemViewModelProvider);
+  final searchQuery = ref.watch(searchProvider).toLowerCase();
+  final filter = ref.watch(filterProvider);
+
+  return itemsState.whenData((items) {
+    return items.where((item) {
+      // 1. Apply status filter
+      if (filter != 'All' && item.status.name.toLowerCase() != filter.toLowerCase()) {
+        return false;
+      }
+      // 2. Apply search query
+      if (searchQuery.isNotEmpty) {
+        final matchesTitle = item.title.toLowerCase().contains(searchQuery);
+        final matchesLocation = item.location.toLowerCase().contains(searchQuery);
+        if (!matchesTitle && !matchesLocation) return false;
+      }
+      return true;
+    }).toList();
+  });
+});
+
+final isAdminProvider = FutureProvider<bool>((ref) async {
+  final authService = ref.watch(authServiceProvider);
+  return authService.isAdmin();
+});
+
