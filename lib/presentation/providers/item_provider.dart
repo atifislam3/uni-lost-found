@@ -51,4 +51,12 @@ final isAdminProvider = FutureProvider<bool>((ref) async {
   final authService = ref.watch(authServiceProvider);
   return authService.isAdmin();
 });
+final pendingItemsStreamProvider = StreamProvider<List<ItemModel>>((ref) {
+  final rtdb = ref.watch(rtdbServiceProvider);
+  return rtdb.getPendingItemsStream();
+});
 
+final allItemsStreamProvider = StreamProvider<List<ItemModel>>((ref) {
+  final rtdb = ref.watch(rtdbServiceProvider);
+  return rtdb.getAllItemsStream();
+});

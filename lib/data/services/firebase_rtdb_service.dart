@@ -26,17 +26,16 @@ class FirebaseRtdbService {
     });
   }
 
-  Future<List<ItemModel>> getPendingItems() async {
-    try {
-      final snapshot = await _dbRef
-          .child('items')
-          .orderByChild('isApproved')
-          .equalTo(false)
-          .get();
-          
-      if (!snapshot.exists) return [];
+  Stream<List<ItemModel>> getPendingItemsStream() {
+    return _dbRef
+        .child('items')
+        .orderByChild('isApproved')
+        .equalTo(false)
+        .onValue
+        .map((event) {
+      final data = event.snapshot.value as Map<dynamic, dynamic>?;
+      if (data == null) return [];
       
-      final data = snapshot.value as Map<dynamic, dynamic>;
       final items = data.entries.map((e) {
         final Map<String, dynamic> itemMap = Map<String, dynamic>.from(e.value as Map);
         itemMap['id'] = e.key;
@@ -45,9 +44,23 @@ class FirebaseRtdbService {
       
       items.sort((a, b) => b.dateReported.compareTo(a.dateReported));
       return items;
-    } catch (e) {
-      throw Exception('Failed to fetch pending items: $e');
-    }
+    });
+  }
+
+  Stream<List<ItemModel>> getAllItemsStream() {
+    return _dbRef.child('items').onValue.map((event) {
+      final data = event.snapshot.value as Map<dynamic, dynamic>?;
+      if (data == null) return [];
+      
+      final items = data.entries.map((e) {
+        final Map<String, dynamic> itemMap = Map<String, dynamic>.from(e.value as Map);
+        itemMap['id'] = e.key;
+        return ItemModel.fromJson(itemMap);
+      }).toList();
+      
+      items.sort((a, b) => b.dateReported.compareTo(a.dateReported));
+      return items;
+    });
   }
 
   Future<String> addItem(ItemModel item) async {
