@@ -26,7 +26,9 @@ class HiveService {
     for (var key in _itemsBox.keys) {
       final json = _itemsBox.get(key);
       if (json != null) {
-        items.add(ItemModel.fromJson(json, key.toString()));
+        final Map<String, dynamic> map = Map<String, dynamic>.from(json as Map);
+        map['id'] = key.toString();
+        items.add(ItemModel.fromJson(map));
       }
     }
     return items;

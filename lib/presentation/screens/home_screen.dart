@@ -117,20 +117,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 16.w, bottom: 8.h),
               child: filteredItemsState.when(
-                data: (items) {
-                  final lostCount = items.where((i) => i.status == ItemStatus.lost).length;
-                  final foundCount = items.where((i) => i.status == ItemStatus.found).length;
+                data: (List<ItemModel> items) {
+                  int lostCount = items.where((i) => i.status == ItemStatus.lost).length;
+                  int foundCount = items.where((i) => i.status == ItemStatus.found).length;
                   
                   return Row(
                     children: [
                       Expanded(child: _buildCounterCard(context, 'Lost', lostCount, Colors.red)),
-                      SizedBox(width: 12.w),
+                      SizedBox(width: 12.0),
                       Expanded(child: _buildCounterCard(context, 'Found', foundCount, Colors.green)),
                     ],
                   );
                 },
                 loading: () => const SizedBox.shrink(),
-                error: (_, __) => const SizedBox.shrink(),
+                error: (Object error, StackTrace stackTrace) => const SizedBox.shrink(),
               ),
             ),
 

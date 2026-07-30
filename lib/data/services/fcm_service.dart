@@ -42,10 +42,10 @@ class FcmService {
     const NotificationDetails details = NotificationDetails(android: androidDetails);
     
     await _localNotificationsPlugin.show(
-      DateTime.now().millisecond, // unique ID
-      title,
-      body,
-      details,
+      id: DateTime.now().millisecond, // unique ID
+      title: title,
+      body: body,
+      notificationDetails: details,
     );
   }
 }

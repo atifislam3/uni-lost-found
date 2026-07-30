@@ -1,46 +1,33 @@
 import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/models/item_model.dart';
-import '../../data/services/firebase_rtdb_service.dart';
-import '../../data/services/firebase_storage_service.dart';
-import '../../data/services/hive_service.dart';
+import '../providers/item_provider.dart';
 
-class ItemViewModel extends StateNotifier<AsyncValue<List<ItemModel>>> {
-  final FirebaseRtdbService _rtdbService;
-  final FirebaseStorageService _storageService;
-  final HiveService _hiveService;
+class ItemViewModel extends AsyncNotifier<List<ItemModel>> {
+  @override
+  Future<List<ItemModel>> build() async {
+    final rtdb = ref.read(rtdbServiceProvider);
+    final hive = ref.read(hiveServiceProvider);
 
-  ItemViewModel(this._rtdbService, this._storageService, this._hiveService)
-      : super(const AsyncValue.loading()) {
-    _init();
-  }
+    // Initial load from Hive (cache) while setting up stream
+    final cached = await hive.getCachedItems();
 
-  void _init() {
-    // Listen to approved items stream from Firebase
-    _rtdbService.getApprovedItemsStream().listen(
+    // Listen to stream
+    rtdb.getApprovedItemsStream().listen(
       (items) {
         state = AsyncValue.data(items);
-        // Cache the latest items for offline viewing
-        _hiveService.cacheItems(items); 
+        hive.cacheItems(items);
       },
       onError: (error, stackTrace) {
-        // If Firebase fails (e.g., no internet), fallback to Hive cache
-        _loadCachedItems(error, stackTrace);
+        if (cached.isNotEmpty) {
+           state = AsyncValue.data(cached);
+        } else {
+           state = AsyncValue.error(error, stackTrace);
+        }
       },
     );
-  }
 
-  Future<void> _loadCachedItems(Object error, StackTrace stackTrace) async {
-    try {
-      final cached = await _hiveService.getCachedItems();
-      if (cached.isNotEmpty) {
-        state = AsyncValue.data(cached);
-      } else {
-        state = AsyncValue.error(error, stackTrace);
-      }
-    } catch (_) {
-      state = AsyncValue.error(error, stackTrace);
-    }
+    return cached; 
   }
 
   // Method to report a new Lost or Found item
@@ -54,9 +41,11 @@ class ItemViewModel extends StateNotifier<AsyncValue<List<ItemModel>>> {
     File? image,
   }) async {
     try {
-      // 1. Create a placeholder item (it returns the Firebase Generated Key)
+      final rtdbService = ref.read(rtdbServiceProvider);
+      final storageService = ref.read(storageServiceProvider);
+
       final tempItem = ItemModel(
-        id: '', // Will be replaced by Firebase key
+        id: '', 
         title: title,
         description: description,
         location: location,
@@ -64,16 +53,14 @@ class ItemViewModel extends StateNotifier<AsyncValue<List<ItemModel>>> {
         contactNumber: contactNumber,
         dateReported: DateTime.now(),
         reportedBy: reportedBy,
-        isApproved: false, // Default to false so admins can review
+        isApproved: false,
       );
       
-      final generatedId = await _rtdbService.addItem(tempItem);
+      final generatedId = await rtdbService.addItem(tempItem);
 
-      // 2. If there's an image, upload it using the generated ID
       if (image != null) {
-        final imageUrl = await _storageService.uploadImage(image, generatedId);
-        // Update the item with the image URL
-        await _rtdbService.updateItem(generatedId, {'imageUrl': imageUrl});
+        final imageUrl = await storageService.uploadImage(image, generatedId);
+        await rtdbService.updateItem(generatedId, {'imageUrl': imageUrl});
       }
     } catch (e) {
       throw Exception('Failed to report item: $e');

@@ -12,13 +12,8 @@ final storageServiceProvider = Provider<FirebaseStorageService>((ref) => Firebas
 final authServiceProvider = Provider<FirebaseAuthService>((ref) => FirebaseAuthService());
 final hiveServiceProvider = Provider<HiveService>((ref) => HiveService());
 
-// ViewModels Providers
-final itemViewModelProvider = StateNotifierProvider<ItemViewModel, AsyncValue<List<ItemModel>>>((ref) {
-  final rtdb = ref.watch(rtdbServiceProvider);
-  final storage = ref.watch(storageServiceProvider);
-  final hive = ref.watch(hiveServiceProvider);
-  
-  return ItemViewModel(rtdb, storage, hive);
+final itemViewModelProvider = AsyncNotifierProvider<ItemViewModel, List<ItemModel>>(() {
+  return ItemViewModel();
 });
 
 // UI State Providers for HomeScreen
