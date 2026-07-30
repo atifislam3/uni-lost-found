@@ -185,7 +185,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           onTap: () {
                             Navigator.push(
                               context,
-                              MaterialPageRoute(builder: (_) => const ItemDetailScreen()),
+                              MaterialPageRoute(builder: (_) => ItemDetailScreen(item: item)),
                             );
                           },
                         ),
